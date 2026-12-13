@@ -21,14 +21,14 @@ jobs:
                   if any(s in ('.git','__pycache__','backups') or s.startswith('.env') for s in p.parts) or p.suffix in ('.db','.sqlite','.sqlite3','.pem','.pyc'):
                       raise ValueError('Unexpected private or generated file')
               for info in z.infolist():
-                  if info.is_dir() or info.filename == '.gitignore':
+                  if info.is_dir() or info.filename == '.gitignore' or info.filename.startswith('.github/workflows/'):
                       continue
                   if info.filename == 'README.md' and pathlib.Path(info.filename).read_text() == '# CHRONOS-Platform\nCHRONOS — YO Virtual Youth Center\n':
                       continue
                   if pathlib.Path(info.filename).exists():
                       raise ValueError('Existing file: '+info.filename)
               for info in z.infolist():
-                  if not info.is_dir() and info.filename != '.gitignore':
+                  if not info.is_dir() and info.filename != '.gitignore' and not info.filename.startswith('.github/workflows/'):
                       z.extract(info)
           PY
       - name: Commit imported files
