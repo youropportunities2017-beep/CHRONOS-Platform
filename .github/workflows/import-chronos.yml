@@ -1,0 +1,39 @@
+name: Import CHRONOS v3.0 ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and unpack project
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, stat
+          archive = pathlib.Path('CHRONOS_Platform_v3.0_Closed_Beta.zip')
+          with zipfile.ZipFile(archive) as z:
+              for info in z.infolist():
+                  p = pathlib.PurePosixPath(info.filename)
+                  if p.is_absolute() or '..' in p.parts or stat.S_ISLNK(info.external_attr >> 16):
+                      raise ValueError('Unsafe archive path')
+                  if any(s in ('.git','__pycache__','backups') or s.startswith('.env') for s in p.parts) or p.suffix in ('.db','.sqlite','.sqlite3','.pem','.pyc'):
+                      raise ValueError('Unexpected private or generated file')
+              for info in z.infolist():
+                  if info.is_dir() or info.filename == '.gitignore':
+                      continue
+                  if pathlib.Path(info.filename).exists():
+                      raise ValueError('Existing file: '+info.filename)
+              for info in z.infolist():
+                  if not info.is_dir() and info.filename != '.gitignore':
+                      z.extract(info)
+          PY
+      - name: Commit imported files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm CHRONOS_Platform_v3.0_Closed_Beta.zip
+          git add --all
+          git commit -m "Import CHRONOS v3.0 Closed Beta"
+          git push
