@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),m=require('../js/modules.js');
+assert.equal(m.normalize({classic:false}).classic,true);
+assert.equal(m.normalize({cms:false}).cms,true);
+assert.equal(m.normalize({media:false}).media,false);
+assert.equal(m.normalize({media:'false'}).media,true);
+assert.equal(m.normalize({}).events,true);
+assert.throws(()=>m.validatePackage({schema:1,kind:'chronos-module-settings',modules:{evil:true}}));
+assert.throws(()=>m.validatePackage({schema:1,kind:'chronos-module-settings',modules:{media:'false'}}));
+assert.equal(m.validatePackage({schema:1,kind:'chronos-module-settings',modules:{media:false}}).media,false);
+console.log('8 module checks passed');

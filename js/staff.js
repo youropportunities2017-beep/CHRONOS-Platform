@@ -1,0 +1,7 @@
+(()=>{'use strict';const d=document.querySelector('.chronos-admin');if(!d)return;
+const add=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;d.append(e);return e};
+add('h3','Դերեր և փոփոխությունների պատմություն');add('p','Միայն գլխավոր ադմինիստրատորի համար։ Օգտատերը պետք է նախապես գրանցված լինի։');
+const token=add('input','');token.type='password';token.placeholder='Գլխավոր ադմինիստրատորի բանալի';token.autocomplete='off';const user=add('input','');user.placeholder='Օգտանուն';const role=add('select','');for(const [v,t] of Object.entries({editor:'Խմբագիր',moderator:'Մոդերատոր',finance:'Ֆինանսական կառավարիչ',educator:'Կրթական կառավարիչ',world_manager:'Աշխարհի կառավարիչ',none:'Հեռացնել դերը'})){const o=document.createElement('option');o.value=v;o.textContent=t;role.append(o)}
+const out=add('pre','');async function req(path,method='GET',body){const r=await fetch(path,{method,headers:{Authorization:'Bearer '+token.value,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+const run=fn=>async()=>{try{out.textContent=JSON.stringify(await fn(),null,2)}catch(e){out.textContent=e.message}};
+add('button','Պահպանել դերը').onclick=run(()=>req('/api/staff','POST',{username:user.value.trim(),role:role.value}));add('button','Դերերի ցանկ').onclick=run(()=>req('/api/staff'));add('button','Փոփոխությունների պատմություն').onclick=run(()=>req('/api/audit'));d.addEventListener('close',()=>{token.value='';out.textContent=''})})();

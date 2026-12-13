@@ -1,0 +1,13 @@
+(()=>{'use strict';
+const button=document.createElement('button');button.textContent='CMS';button.setAttribute('aria-label','Կառավարման կենտրոն');document.querySelector('#top > div:last-child').append(button);
+const d=document.createElement('dialog');d.className='chronos-admin';document.body.append(d);
+const add=(tag,text,parent=d)=>{const n=document.createElement(tag);if(text)n.textContent=text;parent.append(n);return n};
+const close=add('button','Փակել');close.onclick=()=>d.close();add('h2','CHRONOS · Կառավարման կենտրոն');add('p','Տեղական Alpha · հանրային գործարկման համար չէ։');
+const status=add('p','Սերվերի կապը դեռ չի ստուգվել։');const refresh=add('button','Ստուգել սերվերը');
+refresh.onclick=async()=>{try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();status.textContent='Սերվեր՝ '+j.version+' · '+j.status}catch{status.textContent='Տեղական ռեժիմ · սերվերը հասանելի չէ։'}};
+const catalog=add('pre','');const inspect=add('button','Հանրային կատալոգի վիճակ');inspect.onclick=async()=>{try{const r=await fetch('/api/catalog');if(!r.ok)throw Error();const j=await r.json();catalog.textContent='Տարբերակ՝ '+j.revision+'\n'+Object.entries(j.data).map(([k,v])=>k+': '+v.length).join('\n')}catch{catalog.textContent='Սերվերը հասանելի չէ։'}};
+const services=add('button','Բացել ծառայությունների կառավարումը');services.onclick=()=>{d.close();document.getElementById('hubButton').click()};
+add('h3','Պահուստավորում');add('p','SQLite-ի անձնական տվյալների պահուստը ստեղծվում է միայն համակարգչի տերմինալից։ Մի հրապարակեք պահուստները։');add('code','python server/backup.py backup.sqlite3');
+add('h3','Թվային աշխատողներ');add('p','Էյնջին և Մին Ջին դեռ տեղական որոնող ուղեցույցներ են։ Արտաքին ԱԲ մատակարար միացված չէ։');
+button.onclick=()=>{d.showModal();refresh.click()};
+})();

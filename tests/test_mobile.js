@@ -1,0 +1,1 @@
+const assert=require('node:assert/strict');const m=require('../js/mobile.js');assert.deepEqual(m.vector(0,0),{x:0,y:0});assert.deepEqual(m.vector(2,2),{x:0,y:0});assert.deepEqual(m.vector(48,0),{x:1,y:0});assert.ok(Math.abs(Math.hypot(...Object.values(m.vector(90,90)))-1)<1e-9);assert.deepEqual(m.vector(NaN,0),{x:0,y:0});console.log('5 mobile checks passed');
