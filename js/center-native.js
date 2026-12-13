@@ -1,6 +1,6 @@
 // Native CHRONOS center: same movement, camera and collision engine as the city.
 (()=>{'use strict';
-let floor=0,room=null,cabin=false,ride=null,doors=[],spots=[],lastDoor=null;
+let floor=0,room=null,cabin=false,ride=null,doors=[],spots=[],lastDoor=null,indicator=null;
 const floors=()=>window.CHRONOSCenter.floors;
 const B=(x,y,z,w,h,d,c,solid=false,g=0)=>box(x,y,z,w,h,d,c,g,0,solid);
 const wall='#dce5e9',base='#9db3bd',trim='#375568',wood='#ad8764';
@@ -20,7 +20,7 @@ if(['cinema','conference','class','game'].includes(type)){B(0,.4,-12,20,.8,5,c,t
 else if(['library','gallery','booth'].includes(type)){for(const s of [-1,1])for(let j=0;j<4;j++){B(s*11,2,-10+j*6,2,4,4,wood,true);for(let k=0;k<4;k++)B(s*9.9,.7+k*.85,-10+j*6,.15,.13,4,c)}desk(0,-9)}
 else{for(const s of [-1,1])for(let j=0;j<3;j++){desk(s*6,7-j*6);seat(s*6,9-j*6)}desk(0,-9)}
 for(const s of [-1,1]){plant(s*13,13);plant(s*13,-13)}}
-function cabinScene(){B(0,-.2,0,7,.4,7,base);B(0,4,0,7,.3,7,wall);B(-3.4,2,0,.3,4,7,wall,true);B(3.4,2,0,.3,4,7,wall,true);B(0,2,-3.4,7,4,.3,wall,true);B(0,2,3.4,7,4,.3,trim,true);for(const s of [-1,1]){B(s*.85,1.8,3.2,1.7,3.5,.14,'#b5c5cd');doors.push(objects[objects.length-1])}B(0,2.5,-3.15,2,.9,.14,trim);B(0,2.5,-3.05,1.7,.65,.08,'#6ed4bb',false,.5);hot('Ընտրել հարկը',0,-1.5,panel);hot('Դուրս գալ վերելակից',0,1.7,leaveCabin)}
+function cabinScene(){B(0,-.2,0,7,.4,7,base);B(0,4,0,7,.3,7,wall);B(-3.4,2,0,.3,4,7,wall,true);B(3.4,2,0,.3,4,7,wall,true);B(0,2,-3.4,7,4,.3,wall,true);B(0,2,3.4,7,4,.3,trim,true);for(const s of [-1,1]){B(s*.85,1.8,3.2,1.7,3.5,.14,'#b5c5cd');doors.push(objects[objects.length-1])}B(0,2.5,-3.15,2,.9,.14,trim);B(0,2.5,-3.05,1.7,.65,.08,'#6ed4bb',false,.5);B(-2.9,2,0,.08,3.2,1.3,'#263d50');for(let i=0;i<6;i++)B(-2.84,.7+i*.52,0,.08,.07,1.15,'#9db3bd');B(-2.79,.7+floor*.52,0,.1,.2,.9,'#70e6cb',false,.8);indicator=objects[objects.length-1];hot('Ընտրել հարկը',0,-1.5,panel);hot('Դուրս գալ վերելակից',0,1.7,leaveCabin)}
 function draw(){spots=[];doors=[];if(cabin)cabinScene();else if(room)roomScene();else hallway()}
 function title(){ $('place').textContent='YO · '+(floor+1)+' հարկ · '+(cabin?'Վերելակ':room?room[1]:floors()[floor].t)}
 function rebuild(p={x:0,z:12,yaw:0}){scene='center';x=p.x;z=p.z;yaw=p.yaw||0;pitch=0;keys={};touchMove={x:0,y:0};build();title();interaction()}
@@ -30,7 +30,7 @@ function enterCabin(){cabin=true;room=null;rebuild({x:0,z:1,yaw:0});panel()}
 function leaveCabin(){if(ride)return;cabin=false;rebuild({x:0,z:-12,yaw:Math.PI})}
 function panel(){if(ride)return;const p=$('platformPanel');p.replaceChildren();p.style.display='block';const h=document.createElement('h2');h.textContent='Վերելակ · '+(floor+1)+' հարկ';p.append(h);for(let i=0;i<6;i++){const b=document.createElement('button');b.textContent=(i+1)+' · '+floors()[i].t;b.disabled=i===floor;b.onclick=()=>{p.style.display='none';travel(i)};p.append(b)}const b=document.createElement('button');b.textContent='Դուրս գալ';b.onclick=()=>{p.style.display='none';leaveCabin()};p.append(b)}
 function travel(i){if(ride||i===floor)return;ride={from:floor,to:i,start:performance.now(),duration:$('reduced').checked||matchMedia('(prefers-reduced-motion: reduce)').matches?100:900+Math.abs(i-floor)*650};keys={};touchMove={x:0,y:0};notify('Վերելակ · '+(floor+1)+' → '+(i+1))}
-function update(now){if(!ride)return;const t=Math.min(1,(now-ride.start)/ride.duration);$('place').textContent='Վերելակ · '+(Math.round(ride.from+(ride.to-ride.from)*t)+1)+' հարկ';if(t>=1){floor=ride.to;ride=null;title();notify('Ժամանել ես '+(floor+1)+'-րդ հարկ');interaction()}}
+function update(now){if(!ride)return;const t=Math.min(1,(now-ride.start)/ride.duration);if(indicator)indicator.p[1]=.7+(ride.from+(ride.to-ride.from)*t)*.52;$('place').textContent='Վերելակ · '+(Math.round(ride.from+(ride.to-ride.from)*t)+1)+' հարկ';if(t>=1){floor=ride.to;ride=null;title();notify('Ժամանել ես '+(floor+1)+'-րդ հարկ');interaction()}}
 function action(){if(ride)return {t:'Վերելակը շարժվում է…'};const nearest=spots.map(s=>({...s,d:Math.hypot(x-s.x,z-s.z)})).sort((a,b)=>a.d-b.d)[0];return nearest&&nearest.d<3.2?{t:nearest.name,l:nearest.name,a:nearest.fn}:{t:'Քայլիր դեպի դուռը կամ օգտվիր ուղղորդումից։'}}
 function quick(){if(ride)return;if(cabin){panel();return}if(room){service();return}enterCabin()}
 function service(){if(!room)return;const id=window.CHRONOSCenter.targets[room[0]];if(id)window.CHRONOSHub.open(id);else window.CHRONOSHub.open('classic')}
