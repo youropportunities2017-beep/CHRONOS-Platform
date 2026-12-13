@@ -23,6 +23,8 @@ jobs:
               for info in z.infolist():
                   if info.is_dir() or info.filename == '.gitignore':
                       continue
+                  if info.filename == 'README.md' and pathlib.Path(info.filename).read_text() == '# CHRONOS-Platform\nCHRONOS — YO Virtual Youth Center\n':
+                      continue
                   if pathlib.Path(info.filename).exists():
                       raise ValueError('Existing file: '+info.filename)
               for info in z.infolist():
